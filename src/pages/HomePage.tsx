@@ -4,52 +4,48 @@ import EncodeButton from "../components/EncodeButton";
 import Header from "../components/Header";
 import SearchBar from "../components/SearchBar";
 import { Spinner } from "react-activity";
-import { Violator, Violation } from "../types/violator.types";
 import "react-activity/dist/Spinner.css";
 import { useEffect, useState, useRef, useContext } from "react";
-import { useParams } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
 import toast, { Toaster } from "react-hot-toast";
 
 import useCaughtViolators from "../hooks/useCaughtViolators";
+import useDeleteViolator from "../hooks/useDeleteViolator";
 import { CaughtViolator } from "../types/violator.types";
 import RoleContext from "../context/RoleProvider";
 import { RoleContextType } from "../types/auth.types";
 
 const HomePage = () => {
   const { role }: RoleContextType = useContext(RoleContext);
-  const { caughtViolators, loading } = useCaughtViolators();
+  const { caughtViolators, loading: violatorsLoading } = useCaughtViolators();
+  const { deleteData, loading: deleteLoading } = useDeleteViolator();
   const [filteredUsers, setFilteredUsers] = useState(caughtViolators);
   const [selectedViolatorId, setSelectedViolatorId] = useState<string | null>(
     null
   );
-
-  const violatorRefs = useRef(new Map<string, HTMLDivElement | null>());
-
-  console.log(role);
+  // const violatorRefs = useRef(new Map<string, HTMLDivElement | null>());
 
   useEffect(() => {
     setFilteredUsers(caughtViolators);
   }, [caughtViolators]);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const isClickedOutside = !Array.from(violatorRefs.current.values()).some(
-        (ref) => ref?.contains(event.target as Node)
-      );
-      if (isClickedOutside) {
-        handleCloseOptions();
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event: MouseEvent) => {
+  //     const isClickedOutside = !Array.from(violatorRefs.current.values()).some(
+  //       (ref) => ref?.contains(event.target as Node)
+  //     );
+  //     if (isClickedOutside) {
+  //       handleCloseOptions();
+  //     }
+  //   };
 
-    if (selectedViolatorId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
+  //   if (selectedViolatorId) {
+  //     document.addEventListener("mousedown", handleClickOutside);
+  //   }
 
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [selectedViolatorId]);
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //   };
+  // }, [selectedViolatorId]);
 
   const getAge = (dateString: string) => {
     const today = new Date();
@@ -69,10 +65,32 @@ const HomePage = () => {
   const handleCloseOptions = () => {
     setSelectedViolatorId(null);
   };
+  const handleDelete = async (violatorId: string) => {
+    console.log("Delete button clicked for violator ID:", violatorId); // Add this line for debugging
 
-  const handleDelete = () => {
-    handleCloseOptions();
-    // Delete logic here
+    handleCloseOptions(); // Close options menu
+    if (
+      confirm(
+        "Are you sure you want to delete this violator and their violations?"
+      )
+    ) {
+      try {
+        await deleteData(violatorId);
+
+        // Optionally update the filteredUsers state or refresh the homepage
+        const updatedViolators = filteredUsers.filter(
+          (violator) => violator.id !== violatorId
+        );
+        setFilteredUsers(updatedViolators); // Remove violator from the UI list
+
+        // Refresh page after deletion
+        window.location.reload(); // Refresh the page to reflect changes
+        toast.success("Violator deleted successfully.");
+      } catch (error) {
+        console.error("Error deleting violator:", error);
+        toast.error("Failed to delete the violator. Please try again.");
+      }
+    }
   };
 
   const handleEdit = () => {
@@ -137,12 +155,12 @@ const HomePage = () => {
               violationCount={caughtViolator.Violations.length}
               isOptionsVisible={selectedViolatorId === caughtViolator.id}
               onOptionsClick={() => handleOpenOptions(caughtViolator.id)}
-              onDelete={() => handleDelete()}
+              onDelete={() => handleDelete(caughtViolator.id)} // Ensure this is being passed properly
               onEdit={handleEdit}
             />
           </div>
         ))}
-        {loading && (
+        {(violatorsLoading || deleteLoading) && (
           <div className="flex text-lg justify-self-center self-center font-semibold p-16">
             <Spinner size={50} color="#3A2D28" />
           </div>

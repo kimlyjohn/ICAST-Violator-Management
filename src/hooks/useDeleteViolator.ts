@@ -2,63 +2,50 @@ import { useState } from "react";
 import { Violator, Violation } from "../types/violator.types";
 import db from "../utils/localDB";
 import pushToSupabase from "../utils/PushToSupabase";
+import insertUnsyncedTable from "../utils/insertUnsyncedTable";
 
 const useDeleteViolator = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-
-  const deleteData = async (violator_id: number) => {
+  const deleteData = async (violatorId: string) => {
     setLoading(true);
     setError(null);
 
     try {
-      // Fetch the violator
-      const violator = await db.CaughtViolators.get(violator_id.toString());
-      if (!violator) {
-        throw new Error("Violator not found");
+      console.log(`Starting deletion for violator ID: ${violatorId}`);
+
+      // Fetch and cascade delete violations
+      const violations = await db.Violations.where({
+        violator_id: violatorId,
+      }).toArray();
+      if (violations.length > 0) {
+        await db.Violations.where({ violator_id: violatorId }).delete();
+        for (const violation of violations) {
+          await insertUnsyncedTable("Violations", "delete", violation);
+        }
+        console.log(
+          `Deleted ${violations.length} violations for violator ID: ${violatorId}`
+        );
       }
 
-      // Fetch associated violations
-      const violations = await db.Violations.where({ violator_id }).toArray();
-      const violationIds = violations;
-
-      // Start transactional deletion
-      await Promise.all([
-        // Delete violations
-        db.Violations.where({ violator_id }).delete(),
-        db.SyncQueue.add({
-          table_name: "Violations",
-          action: "delete",
-          payload: violationIds,
-        }),
-      ]);
-
-      // Delete the violator
-      await Promise.all([
-        db.CaughtViolators.delete(violator_id.toString()),
-        db.SyncQueue.add({
-          table_name: "CaughtViolators",
-          action: "delete",
-          payload: violator,
-        }),
-      ]);
-
-      console.log("Violator and related violations deleted successfully.");
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err : new Error("Unknown error occurred.");
-      setError(errorMessage);
-      console.error("Error during deletion:", errorMessage);
-    } finally {
-      setLoading(false);
+      // Delete violator from local DB
+      await db.CaughtViolators.delete(violatorId);
+      console.log(`Deleted violator with ID ${violatorId}`);
+      await insertUnsyncedTable("CaughtViolators", "delete", {
+        id: violatorId,
+      });
 
       // Sync changes with Supabase
-      try {
-        await pushToSupabase();
-        console.log("Changes synced successfully with Supabase.");
-      } catch (syncError) {
-        console.error("Error syncing with Supabase:", syncError);
-      }
+      await pushToSupabase();
+      console.log("Data synced with Supabase successfully.");
+    } catch (err) {
+      console.error("Error during deletion process:", err);
+      setError(
+        err instanceof Error ? err : new Error("Unknown error occurred")
+      );
+    } finally {
+      setLoading(false);
+      console.log("Deletion process completed.");
     }
   };
 

@@ -4,64 +4,63 @@ import Header from "../components/Header";
 
 import { Spinner } from "react-activity";
 import "react-activity/dist/Spinner.css";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import FilterButton from "../components/FilterButton";
-
 import useCaughtViolator from "../hooks/useCaughtViolator";
+import useDeleteViolation from "../hooks/useDeleteViolations.ts";
 
 const ViolatorDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const {
     caughtViolator,
     violations: ViolationsList,
-    loading,
+    loading: loadingViolator,
   } = useCaughtViolator(id!);
   const [filteredViolations, setFilteredViolations] = useState(ViolationsList);
-  const [selectedViolatorId, setSelectedViolatorId] = useState<string | null>(
+  const [selectedViolationId, setSelectedViolationId] = useState<string | null>(
     null
   );
-  const violatorRefs = useRef(new Map<string, HTMLDivElement | null>());
+
+  const {
+    removeViolation,
+    loading: deleteLoading,
+    error: deleteError,
+  } = useDeleteViolation();
 
   const handleOpenOptions = (id: string) => {
-    setSelectedViolatorId(selectedViolatorId === id ? null : id);
+    setSelectedViolationId(selectedViolationId === id ? null : id);
   };
 
   const handleCloseOptions = () => {
-    setSelectedViolatorId(null);
+    setSelectedViolationId(null);
   };
 
-  const handleDelete = () => {
-    handleCloseOptions();
-    // Delete logic here
-  };
+  const handleDelete = async () => {
+    if (!selectedViolationId) return;
 
-  const handleEdit = () => {
-    handleCloseOptions();
-    // Edit logic here
+    handleCloseOptions(); // Close the options menu
+
+    // Confirm deletion
+    if (window.confirm("Are you sure you want to delete this violation?")) {
+      try {
+        await removeViolation(id!, selectedViolationId); // Pass violator ID and violation ID
+
+        // Update UI after deletion
+        const updatedViolations = filteredViolations.filter(
+          (violation) => violation.id !== selectedViolationId
+        );
+        setFilteredViolations(updatedViolations);
+
+        alert("Violation deleted successfully.");
+      } catch (err) {
+        console.error("Error deleting violation:", err);
+      }
+    }
   };
 
   useEffect(() => {
     setFilteredViolations(ViolationsList);
   }, [ViolationsList]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const isClickedOutside = !Array.from(violatorRefs.current.values()).some(
-        (ref) => ref?.contains(event.target as Node)
-      );
-      if (isClickedOutside) {
-        handleCloseOptions();
-      }
-    };
-
-    if (selectedViolatorId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [selectedViolatorId]);
 
   const getAge = (dateString: string) => {
     const today = new Date();
@@ -74,7 +73,7 @@ const ViolatorDetailPage = () => {
     return age;
   };
 
-  if (loading) {
+  if (loadingViolator) {
     return (
       <>
         <Header />
@@ -85,14 +84,25 @@ const ViolatorDetailPage = () => {
     );
   }
 
+  const handleEdit = () => {
+    alert("Edit functionality not implemented yet!");
+  };
+
   return (
     <div className="bg-color6 min-h-screen">
       <Header />
       <div className="flex flex-col p-5">
+        {deleteLoading && (
+          <div className="flex justify-center items-center mb-4">
+            <Spinner size={25} color="#FF0000" /> {/* Loading indicator */}
+          </div>
+        )}
+        {deleteError && (
+          <div className="text-red-500 text-center mb-4">
+            Failed to delete violation: {deleteError.message}
+          </div>
+        )}
         <div className="my-5 bg-color3 p-10 space-y-3 rounded-3xl border-2 border-color1">
-          {/* <h1 className="lg:text-2xl md:text-xl text-lg font-bold">
-            Violator ID : {caughtViolator!.id}
-          </h1> */}
           <p className="lg:text-2xl md:text-xl text-lg font-bold">
             Name :{" "}
             {caughtViolator!.first_name + " " + caughtViolator!.last_name}
@@ -131,13 +141,13 @@ const ViolatorDetailPage = () => {
               <span className="font-bold">Violator Type</span>
             </div>
             <div className="flex-1 text-center">
-              <span className="font-bold">Apprehender Name </span>
+              <span className="font-bold">Apprehender Name</span>
             </div>
             <div className="flex-1 text-center">
               <span className="font-bold">Apprehender Type</span>
             </div>
             <div className="flex-1 text-center">
-              <span className="font-bold">OR No. </span>
+              <span className="font-bold">OR No.</span>
             </div>
             <div className="flex-1 text-center">
               <span className="font-bold">Status</span>
@@ -158,9 +168,9 @@ const ViolatorDetailPage = () => {
                 apprehender_type={violation.apprehender_type}
                 OR_number={violation.OR_number}
                 paid={violation.paid}
-                isOptionsVisible={selectedViolatorId === violation.id}
+                isOptionsVisible={selectedViolationId === violation.id}
                 onOptionsClick={() => handleOpenOptions(violation.id)}
-                onDelete={handleDelete}
+                onDelete={handleDelete} // Connect delete handler
                 onEdit={handleEdit}
               />
             </div>
