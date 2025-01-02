@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 // import { Violation } from "../types/violator";
 import { Violation } from "../types/violator.types";
+import { RoleContextType } from "../types/auth.types";
+import RoleContext from "../context/RoleProvider";
 
 interface FilterButtonProps {
   entries: Violation[];
@@ -9,6 +11,7 @@ interface FilterButtonProps {
 
 const FilterButton = ({ entries, setEntries }: FilterButtonProps) => {
   const [isDropdownOpen, setDropdownOpen] = useState(false);
+  const { role }: RoleContextType = useContext(RoleContext);
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -69,16 +72,20 @@ const FilterButton = ({ entries, setEntries }: FilterButtonProps) => {
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
               Paid
             </button>
-            <button
-              onClick={filterAgent}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
-              Agent Caught
-            </button>
-            <button
-              onClick={filterOfficer}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
-              Officer Caught
-            </button>
+            {role !== "Police" && (
+              <>
+                <button
+                  onClick={filterAgent}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                  Agent Caught
+                </button>
+                <button
+                  onClick={filterOfficer}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                  Officer Caught
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

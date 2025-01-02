@@ -1,5 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import OptionsButton from "./OptionsButton";
+import { RoleContextType } from "../types/auth.types";
+import { useContext } from "react";
+import RoleContext from "../context/RoleProvider";
 
 interface ViolatorProps {
   id: string;
@@ -27,6 +30,7 @@ const ViolatorCard = ({
   onEdit,
 }: ViolatorProps) => {
   const navigate = useNavigate();
+  const { role }: RoleContextType = useContext(RoleContext);
 
   const handleCardClick = () => {
     navigate(`/detail/${id}`);
@@ -51,25 +55,29 @@ const ViolatorCard = ({
       <div className="flex-1 text-center">
         <span className="font-medium">{violationCount}</span>
       </div>
-      <button
-        className="absolute p-2 lg:right-4 right-[1px] lg:scale-100 scale-50"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOptionsClick();
-        }}>
-        <img
-          src="../assets/option.png"
-          alt="Options"
-          className="w-6 h-4"
-        />
-      </button>
-      {isOptionsVisible && (
-        <div className="absolute top-[-40px] md:top-[-35px] lg:top-[-30px] right-0 transform translate-x-full ml-2 z-10">
-          <OptionsButton
-            onDeleteButtonCLick={onDelete}
-            onEditButtonClick={onEdit}
-          />
-        </div>
+      {role === "Encoder" && (
+        <>
+          <button
+            className="absolute p-2 lg:right-4 right-[1px] lg:scale-100 scale-50"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOptionsClick();
+            }}>
+            <img
+              src="../assets/option.png"
+              alt="Options"
+              className="w-6 h-4"
+            />
+          </button>
+          {isOptionsVisible && (
+            <div className="absolute top-[-40px] md:top-[-35px] lg:top-[-30px] right-0 transform translate-x-full ml-2 z-10">
+              <OptionsButton
+                onDeleteButtonCLick={onDelete}
+                onEditButtonClick={onEdit}
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
   );
