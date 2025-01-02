@@ -7,6 +7,7 @@ import { useEffect, useState, useRef } from "react";
 import FilterButton from "../components/FilterButton";
 
 import useCaughtViolator from "../hooks/useCaughtViolator";
+import SortViolationButton from "../components/SortViolationButton";
 
 const ViolatorDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -106,11 +107,19 @@ const ViolatorDetailPage = () => {
             Institution : {caughtViolator!.institution}
           </p>
         </div>
-        <div className="flex flex-row-reverse mb-2">
-          <FilterButton
-            entries={ViolationsList}
-            setEntries={setFilteredViolations}
-          />
+        <div className="flex mb-2 space-x-2 place-content-end">
+          <>
+            <FilterButton
+              entries={ViolationsList}
+              setEntries={setFilteredViolations}
+            />
+          </>
+          <>
+            <SortViolationButton
+              entries={ViolationsList}
+              setEntries={setFilteredViolations}
+            />
+          </>
         </div>
         <div className="flex flex-col items-center sticky top-4 right-0 left-0">
           <div className="flex justify-between items-center border-2 mb-3 border-black bg-color3 p-3 rounded-t-lg shadow-md w-full lg:text-base md:text-sm sm:text-xs text-xxs space-x-2">
@@ -139,8 +148,7 @@ const ViolatorDetailPage = () => {
           {filteredViolations?.map((violation) => (
             <div
               key={violation.id}
-              className="relative w-full flex justify-center"
-            >
+              className="relative w-full flex justify-center">
               <ViolationsCard
                 key={violation.id}
                 id={violation.id}
