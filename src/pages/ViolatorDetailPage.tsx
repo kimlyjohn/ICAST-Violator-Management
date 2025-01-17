@@ -1,6 +1,5 @@
 import { useParams } from "react-router-dom";
 import ViolationsCard from "../components/ViolationsCard";
-import Header from "../components/Header";
 
 import { Spinner } from "react-activity";
 import "react-activity/dist/Spinner.css";
@@ -77,26 +76,16 @@ const ViolatorDetailPage = () => {
 
   if (loading) {
     return (
-      <>
-        <Header />
-        <div className="flex text-lg h-screen w-screen items-center justify-center font-semibold p-12">
-          <Spinner
-            size={50}
-            color="#3A2D28"
-          />
-        </div>
-      </>
+      <div className="flex text-lg h-screen w-screen items-center justify-center font-semibold p-12">
+        <Spinner size={50} color="#3A2D28" />
+      </div>
     );
   }
 
   return (
     <div className="bg-color6 min-h-screen">
-      <Header />
       <div className="flex flex-col p-5">
         <div className="my-5 bg-color3 p-10 space-y-3 rounded-3xl border-2 border-color1">
-          {/* <h1 className="lg:text-2xl md:text-xl text-lg font-bold">
-            Violator ID : {caughtViolator!.id}
-          </h1> */}
           <p className="lg:text-2xl md:text-xl text-lg font-bold">
             Name :{" "}
             {caughtViolator!.first_name + " " + caughtViolator!.last_name}
@@ -154,7 +143,8 @@ const ViolatorDetailPage = () => {
           {filteredViolations?.map((violation) => (
             <div
               key={violation.id}
-              className="relative w-full flex justify-center">
+              className="relative w-full flex justify-center"
+            >
               <ViolationsCard
                 key={violation.id}
                 id={violation.id}

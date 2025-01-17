@@ -21,7 +21,11 @@ const SearchBar = ({ entries, setFilteredEntries }: SearchBarProps) => {
         entry!.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         entry!.last_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    if (searchValue != null || "") setFilteredEntries(filteredItems);
+
+    if (searchValue != null || "")
+      setTimeout(() => {
+        setFilteredEntries(filteredItems);
+      }, 500);
   };
 
   return (

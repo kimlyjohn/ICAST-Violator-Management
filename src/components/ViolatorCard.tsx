@@ -11,8 +11,6 @@ interface ViolatorProps {
   sex: string;
   latestViolationDate: string;
   violationCount: number;
-  isOptionsVisible: boolean;
-  onOptionsClick: () => void;
   onDelete: () => void;
   onEdit: () => void;
 }
@@ -24,8 +22,6 @@ const ViolatorCard = ({
   sex,
   latestViolationDate,
   violationCount,
-  isOptionsVisible,
-  onOptionsClick,
   onDelete,
   onEdit,
 }: ViolatorProps) => {
@@ -38,9 +34,9 @@ const ViolatorCard = ({
 
   return (
     <div
-      className="flex justify-between items-center active:bg-[#a7a09b] bg-color5 border transition-all hover:bg-[#c2bbb5] border-black p-4 rounded-lg shadow-md cursor-pointer my-1 w-5/6 lg:text-base md:text-sm sm:text-xs text-xxs relative"
+      className="flex justify-between items-center active:bg-[#a7a09b] bg-color5 border transition-all hover:bg-[#c2bbb5] border-black p-4 rounded-lg shadow-md cursor-pointer my-1 w-full lg:text-base md:text-sm sm:text-xs text-xxs relative group"
       onClick={handleCardClick}>
-      <div className="flex-1 text-center">
+      <div className="flex-1 text-start ml-4">
         <span className="font-medium">{name}</span>
       </div>
       <div className="flex-1 text-center">
@@ -56,28 +52,12 @@ const ViolatorCard = ({
         <span className="font-medium">{violationCount}</span>
       </div>
       {role === "Encoder" && (
-        <>
-          <button
-            className="absolute p-2 lg:right-4 right-[1px] lg:scale-100 scale-50"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOptionsClick();
-            }}>
-            <img
-              src="../assets/option.png"
-              alt="Options"
-              className="w-6 h-4"
-            />
-          </button>
-          {isOptionsVisible && (
-            <div className="absolute top-[-40px] md:top-[-35px] lg:top-[-30px] right-0 transform translate-x-full ml-2 z-10">
-              <OptionsButton
-                onDeleteButtonCLick={onDelete}
-                onEditButtonClick={onEdit}
-              />
-            </div>
-          )}
-        </>
+        <div className="absolute right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+          <OptionsButton
+            onEditButtonClick={onEdit}
+            onDeleteButtonCLick={onDelete}
+          />
+        </div>
       )}
     </div>
   );

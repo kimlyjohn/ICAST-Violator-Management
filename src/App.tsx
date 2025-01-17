@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import FormInputPage from "./pages/FormInputPage";
 import Loading from "./components/Loading";
+import Layout from "./Layout";
 
 import useInitializeDB from "./hooks/useInitializeDB";
 import RoleContext from "./context/RoleProvider";
@@ -32,26 +33,32 @@ const App = () => {
   return (
     <BrowserRouter>
       <Routes>
+        <Route element={<Layout />}>
+          <Route
+            path="/formInput"
+            element={
+              isAuthenticated ? <FormInputPage /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/home"
+            element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="detail/:id"
+            element={
+              isAuthenticated ? (
+                <ViolatorDetailPage />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+        </Route>
         <Route path="/" element={<Navigate to="/login" />} />
         <Route
           path="/login"
           element={!isAuthenticated ? <LoginPage /> : <Navigate to="/home" />}
-        />
-        <Route
-          path="/formInput"
-          element={
-            isAuthenticated ? <FormInputPage /> : <Navigate to="/login" />
-          }
-        />
-        <Route
-          path="/home"
-          element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="detail/:id"
-          element={
-            isAuthenticated ? <ViolatorDetailPage /> : <Navigate to="/login" />
-          }
         />
       </Routes>
     </BrowserRouter>
