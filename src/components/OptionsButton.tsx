@@ -5,7 +5,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
@@ -17,10 +17,10 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
   onEditButtonClick,
 }) => {
   return (
-    <div className="relative flex text-left lg:text-base md:text-sm text-xs">
+    <div className="relative flex text-left lg:text-base md:text-sm text-xs ml-4">
       <DropdownMenu>
         <DropdownMenuTrigger className="p-2 m-[-8px]">
-          <EllipsisVertical size={20} />
+          <Ellipsis size={20} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="mr-2 gap-2">
           <DropdownMenuItem

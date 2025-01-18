@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import OptionsButton from "./OptionsButton";
-import { RoleContextType } from "../types/auth.types";
+import OptionsButton from "../OptionsButton";
+import { RoleContextType } from "../../types/auth.types";
 import { useContext } from "react";
-import RoleContext from "../context/RoleProvider";
+import RoleContext from "../../context/RoleProvider";
 
 interface ViolatorProps {
   id: string;
@@ -34,8 +34,9 @@ const ViolatorCard = ({
 
   return (
     <div
-      className="flex justify-between items-center active:bg-[#a7a09b] bg-color5 border transition-all hover:bg-[#c2bbb5] border-black p-4 rounded-lg shadow-md cursor-pointer my-1 w-full lg:text-base md:text-sm sm:text-xs text-xxs relative group"
-      onClick={handleCardClick}>
+      className="flex justify-between items-center active:bg-[#a7a09b] bg-color5 border transition-all hover:bg-[#c2bbb5] border-color2 p-4 rounded-lg shadow-md cursor-pointer my-1 w-full lg:text-base md:text-sm sm:text-xs text-xxs relative group"
+      onClick={handleCardClick}
+    >
       <div className="flex-1 text-start ml-4">
         <span className="font-medium">{name}</span>
       </div>

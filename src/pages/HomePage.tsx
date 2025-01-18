@@ -1,146 +1,106 @@
-import SortButton from "../components/SortButton";
-import ViolatorCard from "../components/ViolatorCard";
-import EncodeButton from "../components/EncodeButton";
-import SearchBar from "../components/SearchBar";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useEffect, useState } from "react";
+import useCaughtViolators from "../hooks/useCaughtViolators";
+import Toolbar from "@/components/home/Toolbar";
+import ViolatorsTable from "@/components/home/ViolatorsTable";
+import ResultsFooter from "@/components/home/ResultsFooter";
 import { Spinner } from "react-activity";
 import "react-activity/dist/Spinner.css";
-import { useEffect, useState, useRef, useContext } from "react";
-
-import useCaughtViolators from "../hooks/useCaughtViolators";
-import { CaughtViolator } from "../types/violator.types";
-import RoleContext from "../context/RoleProvider";
-import { RoleContextType } from "../types/auth.types";
+import { CaughtViolator } from "@/types/violator.types";
 
 const HomePage = () => {
-  const { role }: RoleContextType = useContext(RoleContext);
   const { caughtViolators, loading } = useCaughtViolators();
-  const [filteredUsers, setFilteredUsers] = useState(caughtViolators);
-  const [selectedViolatorId, setSelectedViolatorId] = useState<string | null>(
-    null
-  );
-  const violatorRefs = useRef(new Map<string, HTMLDivElement | null>());
+  const [searchQuery, setSearchQuery] = useState("");
 
-  console.log(role);
+  // State for filtered violators
+  const [violators, setViolators] = useState<CaughtViolator[]>([]);
 
-  useEffect(() => {
-    setFilteredUsers(caughtViolators);
-  }, [caughtViolators]);
+  // Sorting states
+  const [isNameAsc, setIsNameAsc] = useState(true);
+  const [isDateAsc, setIsDateAsc] = useState(true);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const isClickedOutside = !Array.from(violatorRefs.current.values()).some(
-        (ref) => ref?.contains(event.target as Node)
-      );
-      if (isClickedOutside) {
-        handleCloseOptions();
-      }
-    };
-
-    if (selectedViolatorId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [selectedViolatorId]);
-
-  const getAge = (dateString: string) => {
-    const today = new Date();
-    const birthDate = new Date(dateString);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
+  // Sort by name
+  const toggleSortByName = () => {
+    const sortedEntries = [...violators].sort((a, b) =>
+      isNameAsc
+        ? a.first_name.localeCompare(b.first_name)
+        : b.first_name.localeCompare(a.first_name)
+    );
+    setViolators(sortedEntries);
+    setIsNameAsc(!isNameAsc); // Toggle state
   };
 
-  // const handleOpenOptions = (id: string) => {
-  //   setSelectedViolatorId(selectedViolatorId === id ? null : id);
-  // };
-
-  const handleCloseOptions = () => {
-    setSelectedViolatorId(null);
-  };
-
-  const handleDelete = () => {
-    handleCloseOptions();
-    // Delete logic here
-  };
-
-  const handleEdit = () => {
-    handleCloseOptions();
-    // Edit logic here
-  };
-
-  const getLatestViolationDate = (violator: CaughtViolator) => {
-    return new Date(
-      Math.max(
-        ...violator.Violations.map((violation) =>
-          new Date(violation.violation_date).getTime()
+  // Sort by date
+  const sortByDate = (entries: CaughtViolator[], ascending = false) => {
+    return [...entries].sort((a, b) => {
+      const latestDateA = new Date(
+        Math.max(
+          ...a.Violations.map((violation) =>
+            new Date(violation.violation_date).getTime()
+          )
         )
-      )
-    )
-      .toISOString()
-      .split("T")[0];
+      );
+      const latestDateB = new Date(
+        Math.max(
+          ...b.Violations.map((violation) =>
+            new Date(violation.violation_date).getTime()
+          )
+        )
+      );
+
+      return ascending
+        ? latestDateA.getTime() - latestDateB.getTime()
+        : latestDateB.getTime() - latestDateA.getTime();
+    });
   };
+
+  // Update filtered violators dynamically based on searchQuery and caughtViolators
+  useEffect(() => {
+    if (caughtViolators) {
+      const filtered = caughtViolators.filter(
+        (violator) =>
+          violator.first_name
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          violator.last_name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      // Apply initial sort by date
+      const sortedByDate = sortByDate(filtered, false); // Descending order (newest first)
+      setViolators(sortedByDate);
+    }
+  }, [caughtViolators, searchQuery]);
+
+  // Handle sort toggle for date
+  const toggleSortByDate = () => {
+    const sortedEntries = sortByDate(violators, isDateAsc);
+    setViolators(sortedEntries);
+    setIsDateAsc(!isDateAsc); // Toggle state
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[calc(100vh-3rem)] flex items-center justify-center">
+        <Spinner color="#10B981" size={32} speed={1} />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-[calc(100vh-3rem)] bg-color6">
-      <div className="sticky top-12 z-10 bg-color6 px-4 md:px-32 lg:px-32 xl:px-32 flex flex-row w-full items-center justify-between justify-self-center py-4 space-x-2">
-        <EncodeButton role={role} />
-        <SearchBar
-          entries={caughtViolators}
-          setFilteredEntries={setFilteredUsers}
-        />
-        <SortButton entries={filteredUsers!} setEntries={setFilteredUsers} />
-      </div>
-      <div className="sticky top-[135px] z-10 flex flex-col items-center bg-color6 px-4 md:px-32 lg:px-32 xl:px-32">
-        <div className="flex justify-between items-center border-2 mb-2 border-black bg-color3 p-2 rounded-t-lg shadow-md w-full lg:text-base md:text-sm text-xs">
-          <div className="flex-1 text-center">
-            <span className="font-bold">Name</span>
-          </div>
-          <div className="flex-1 text-center">
-            <span className="font-bold">Age</span>
-          </div>
-          <div className="flex-1 text-center">
-            <span className="font-bold">Sex</span>
-          </div>
-          <div className="flex-1 text-center">
-            <span className="font-bold">Latest Violation Date</span>
-          </div>
-          <div className="flex-1 text-center">
-            <span className="font-bold">Violation Count</span>
-          </div>
+    <div className="min-h-[calc(100vh-3rem)] bg-background flex flex-col">
+      <main className="flex-1 container mx-auto px-4 py-8">
+        <div className="bg-card rounded-lg shadow-sm border border-color2">
+          <Toolbar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isDateAsc={isDateAsc}
+            isNameAsc={isNameAsc}
+            toggleName={toggleSortByName}
+            toggleDate={toggleSortByDate}
+          />
+          <ViolatorsTable violators={violators} />
+          <ResultsFooter count={violators.length} />
         </div>
-      </div>
-
-      <ScrollArea className="w-full h-[calc(100vh-13rem)] px-4 md:px-32 lg:px-32 xl:px-32 flex">
-        {filteredUsers?.map((caughtViolator) => (
-          <div
-            key={caughtViolator.id}
-            className="relative w-full flex justify-center"
-          >
-            <ViolatorCard
-              id={caughtViolator.id}
-              name={`${caughtViolator.first_name} ${caughtViolator.last_name}`}
-              age={getAge(caughtViolator.date_of_birth)}
-              sex={caughtViolator.sex}
-              latestViolationDate={getLatestViolationDate(caughtViolator)}
-              violationCount={caughtViolator.Violations.length}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-            />
-          </div>
-        ))}
-        {loading && (
-          <div className="flex text-lg justify-self-center self-center font-semibold p-16">
-            <Spinner size={50} color="#3A2D28" />
-          </div>
-        )}
-      </ScrollArea>
+      </main>
     </div>
   );
 };
