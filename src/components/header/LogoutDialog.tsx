@@ -35,7 +35,7 @@ const LogoutDialog = () => {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleLogout}
-            className="bg-red-500 text-white"
+            className="bg-red-500 hover:bg-red-400 text-white"
           >
             Log out
           </AlertDialogAction>

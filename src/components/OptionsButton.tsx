@@ -6,6 +6,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import RoleContext from "@/context/RoleProvider";
+import { RoleContextType } from "@/types/auth.types";
+import { useContext } from "react";
 
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
@@ -16,8 +19,14 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
   onDeleteButtonCLick,
   onEditButtonClick,
 }) => {
+  const { role }: RoleContextType = useContext(RoleContext);
+
   return (
-    <div className="relative flex text-left lg:text-base md:text-sm text-xs ml-4">
+    <div
+      className={`relative flex text-left lg:text-base md:text-sm text-xs ml-4 ${
+        role !== "Encoder" && "hidden"
+      } `}
+    >
       <DropdownMenu>
         <DropdownMenuTrigger className="p-2 m-[-8px]">
           <Ellipsis size={20} />

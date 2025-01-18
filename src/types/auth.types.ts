@@ -4,6 +4,6 @@ export interface AuthDetailsType {
 }
 
 export interface RoleContextType {
-  role?: string | undefined;
-  setRole?: React.Dispatch<React.SetStateAction<string | undefined>>;
+  role?: "Encoder" | "Police" | "Agent" | undefined;
+  setRole?: React.Dispatch<React.SetStateAction< "Encoder" | "Police" | "Agent" | undefined>>;
 }
