@@ -1,118 +1,107 @@
-import ViolatorCard from "../components/ViolatorCard";
-import Loading from "../components/Loading";
-import { useEffect, useState, useRef, useContext } from "react";
-import HomeSubHeader from "../components/HomeSubHeader";
-
+import { useEffect, useState } from "react";
 import useCaughtViolators from "../hooks/useCaughtViolators";
-import { CaughtViolator } from "../types/violator.types";
-import RoleContext from "../context/RoleProvider";
-import { RoleContextType } from "../types/auth.types";
+import Toolbar from "@/components/home/Toolbar";
+import ViolatorsTable from "@/components/home/ViolatorsTable";
+import ResultsFooter from "@/components/home/ResultsFooter";
+import { Spinner } from "react-activity";
+import "react-activity/dist/Spinner.css";
+import { CaughtViolator } from "@/types/violator.types";
 
 const HomePage = () => {
-  const { role }: RoleContextType = useContext(RoleContext);
   const { caughtViolators, loading } = useCaughtViolators();
-  const [filteredUsers, setFilteredUsers] = useState(caughtViolators);
-  const [selectedViolatorId, setSelectedViolatorId] = useState<string | null>(
-    null
-  );
-  const violatorRefs = useRef(new Map<string, HTMLDivElement | null>());
+  const [searchQuery, setSearchQuery] = useState("");
 
-  console.log(role);
+  // State for filtered violators
+  const [violators, setViolators] = useState<CaughtViolator[]>([]);
 
-  useEffect(() => {
-    setFilteredUsers(caughtViolators);
-  }, [caughtViolators]);
+  // Sorting states
+  const [isNameAsc, setIsNameAsc] = useState(true);
+  const [isDateAsc, setIsDateAsc] = useState(true);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const isClickedOutside = !Array.from(violatorRefs.current.values()).some(
-        (ref) => ref?.contains(event.target as Node)
-      );
-      if (isClickedOutside) {
-        handleCloseOptions();
-      }
-    };
-
-    if (selectedViolatorId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [selectedViolatorId]);
-
-  const getAge = (dateString: string) => {
-    const today = new Date();
-    const birthDate = new Date(dateString);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
+  // Sort by name
+  const toggleSortByName = () => {
+    const sortedEntries = [...violators].sort((a, b) =>
+      isNameAsc
+        ? a.first_name.localeCompare(b.first_name)
+        : b.first_name.localeCompare(a.first_name)
+    );
+    setViolators(sortedEntries);
+    setIsNameAsc(!isNameAsc); // Toggle state
   };
 
-  const handleOpenOptions = (id: string) => {
-    setSelectedViolatorId(selectedViolatorId === id ? null : id);
-  };
-
-  const handleCloseOptions = () => {
-    setSelectedViolatorId(null);
-  };
-
-  const handleDelete = () => {
-    handleCloseOptions();
-    // Delete logic here
-  };
-
-  const handleEdit = () => {
-    handleCloseOptions();
-    // Edit logic here
-  };
-
-  const getLatestViolationDate = (violator: CaughtViolator) => {
-    return new Date(
-      Math.max(
-        ...violator.Violations.map((violation) =>
-          new Date(violation.violation_date).getTime()
+  // Sort by date
+  const sortByDate = (entries: CaughtViolator[], ascending = false) => {
+    return [...entries].sort((a, b) => {
+      const latestDateA = new Date(
+        Math.max(
+          ...a.Violations.map((violation) =>
+            new Date(violation.violation_date).getTime()
+          )
         )
-      )
-    )
-      .toISOString()
-      .split("T")[0];
+      );
+      const latestDateB = new Date(
+        Math.max(
+          ...b.Violations.map((violation) =>
+            new Date(violation.violation_date).getTime()
+          )
+        )
+      );
+
+      return ascending
+        ? latestDateA.getTime() - latestDateB.getTime()
+        : latestDateB.getTime() - latestDateA.getTime();
+    });
   };
+
+  // Update filtered violators dynamically based on searchQuery and caughtViolators
+  useEffect(() => {
+    if (caughtViolators) {
+      const filtered = caughtViolators.filter(
+        (violator) =>
+          violator.first_name
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          violator.last_name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      // Apply initial sort by date
+      const sortedByDate = sortByDate(filtered, false); // Descending order (newest first)
+      setViolators(sortedByDate);
+    }
+  }, [caughtViolators, searchQuery]);
+
+  // Handle sort toggle for date
+  const toggleSortByDate = () => {
+    const sortedEntries = sortByDate(violators, isDateAsc);
+    setViolators(sortedEntries);
+    setIsDateAsc(!isDateAsc); // Toggle state
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[calc(100vh-3rem)] flex items-center justify-center">
+        <Spinner color="#10B981" size={32} speed={1} />
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div className=" bg-color6 h-[90vh] mt-20 overflow-y-auto overflow-x-hidden">
-        <HomeSubHeader
-          caughtViolators={caughtViolators}
-          role={role}
-          filteredUsers={filteredUsers}
-          setFilteredUsers={setFilteredUsers}
-        />
-
-        <div className="card-container flex flex-col items-center justify-center">
-          {filteredUsers?.map((caughtViolator) => (
-            <ViolatorCard
-              id={caughtViolator.id}
-              key={caughtViolator.id}
-              name={`${caughtViolator.first_name} ${caughtViolator.last_name}`}
-              age={getAge(caughtViolator.date_of_birth)}
-              sex={caughtViolator.sex}
-              latestViolationDate={getLatestViolationDate(caughtViolator)}
-              violationCount={caughtViolator.Violations.length}
-              isOptionsVisible={selectedViolatorId === caughtViolator.id}
-              onOptionsClick={() => handleOpenOptions(caughtViolator.id)}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-            />
-          ))}
-          {loading && <Loading message="" />}
+    <div className="min-h-[calc(100vh-3rem)] bg-background flex flex-col">
+      <main className="flex-1 container mx-auto px-4 py-8">
+        <div className="bg-card rounded-lg shadow-sm border border-color2">
+          <Toolbar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isDateAsc={isDateAsc}
+            isNameAsc={isNameAsc}
+            toggleName={toggleSortByName}
+            toggleDate={toggleSortByDate}
+          />
+          <ViolatorsTable violators={violators} />
+          <ResultsFooter count={violators.length} />
         </div>
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

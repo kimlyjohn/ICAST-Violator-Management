@@ -174,10 +174,10 @@ const FormInputPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-color6 min-h-[89vh] mt-14">
+    <div className="bg-white min-h-[calc(100vh-3rem)]">
       <Toaster position="top-center" reverseOrder={false} />
       <div className=" flex flex-col w-full h-[92vh] justify-center items-center">
-        <div className=" text-white main-form flex flex-col w-[60%] min-h-[70%] justify-between bg-color3 border-2 border-black shadow-md shadow-gray-500 p-6 rounded-lg">
+        <div className=" text-white main-form flex flex-col w-[60%] min-h-[70%] justify-between bg-color5 border border-color2 shadow-md shadow-gray-500 p-6 rounded-lg">
           <div className=" flex w-full items-center justify-center">
             {currentStep === 1 && (
               <PersonalDetails

@@ -18,7 +18,7 @@ const useCaughtViolator = (violatorId: string) => {
       try {
         const violator = await db.CaughtViolators.where("id")
           .equals(violatorId)
-          .first();
+          .first(); 
         const violations = await db.Violations.where("violator_id")
           .equals(violatorId)
           .toArray();
@@ -29,8 +29,10 @@ const useCaughtViolator = (violatorId: string) => {
             return violation.apprehender_type === "Officer";
           });
           setViolations(policeViolations);
+          console.log("settedViolations", policeViolations);
         } else {
           setViolations(violations);
+          console.log("settedViolations 1: ", violations);
         }
       } catch (error) {
         setError(error);

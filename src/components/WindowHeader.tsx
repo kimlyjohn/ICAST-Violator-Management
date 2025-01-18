@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Header from "./Header";
+// import Header from "./Header";
 
 const windowHeader: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
@@ -59,7 +59,7 @@ const windowHeader: React.FC = () => {
           <img src="./close.png" alt="close" />
         </button>
       </div>
-      <Header />
+      {/* <Header /> */}
     </>
   );
 };

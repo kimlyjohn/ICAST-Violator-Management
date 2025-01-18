@@ -6,6 +6,7 @@ import HomePage from "./pages/HomePage";
 // import LoginPage from "./pages/LoginPage";
 import FormInputPage from "./pages/FormInputPage";
 import Loading from "./components/Loading";
+import Layout from "./Layout";
 
 import useInitializeDB from "./hooks/useInitializeDB";
 import RoleContext from "./context/RoleProvider";
@@ -35,13 +36,14 @@ const App = () => {
   return (
     <StrictMode>
       <HashRouter>
-        <WindowHeader />
         <Routes>
           <Route path="/" element={<Navigate to="/home" />} />
           {/* <Route path="/login" element={<LoginPage />} /> */}
-          <Route path="/formInput" element={<FormInputPage />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="detail/:id" element={<ViolatorDetailPage />} />
+          <Route element={<Layout />}>
+            <Route path="/formInput" element={<FormInputPage />} />
+            <Route path="/home" element={<HomePage />} />
+            <Route path="detail/:id" element={<ViolatorDetailPage />} />
+          </Route>
         </Routes>
       </HashRouter>
     </StrictMode>

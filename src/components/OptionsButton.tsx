@@ -1,6 +1,17 @@
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import RoleContext from "@/context/RoleProvider";
+import { RoleContextType } from "@/types/auth.types";
+import { useContext } from "react";
+
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
-
   onEditButtonClick: () => void;
 }
 
@@ -8,20 +19,35 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
   onDeleteButtonCLick,
   onEditButtonClick,
 }) => {
+  const { role }: RoleContextType = useContext(RoleContext);
+
   return (
-    <div className="absolute right-0 mt-20 lg:w-48 md:w-36 sm:w-24 w-16 bg-white rounded-md shadow-lg mr-1">
-      <ul className="flex flex-col">
-        <li
-          className="p-2 hover:bg-gray-200 cursor-pointer"
-          onClick={onEditButtonClick}>
-          Edit
-        </li>
-        <li
-          className="p-2 hover:bg-gray-200 cursor-pointer"
-          onClick={onDeleteButtonCLick}>
-          Delete
-        </li>
-      </ul>
+    <div
+      className={`relative flex text-left lg:text-base md:text-sm text-xs ml-4 ${
+        role !== "Encoder" && "hidden"
+      } `}
+    >
+      <DropdownMenu>
+        <DropdownMenuTrigger className="p-2 m-[-8px]">
+          <Ellipsis size={20} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="mr-2 gap-2">
+          <DropdownMenuItem
+            onClick={onEditButtonClick}
+            className="flex items-center gap-2"
+          >
+            <Pencil size={12} />
+            Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={onDeleteButtonCLick}
+            className="flex items-center gap-2"
+          >
+            <Trash2 size={12} />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
