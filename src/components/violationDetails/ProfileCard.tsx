@@ -24,7 +24,7 @@ const ProfileCard = ({caughtViolator}: ProfileCardProps) => {
                   </p>
                 </div>
                 <Badge variant="destructive" className="mt-2 sm:mt-0">
-                  {caughtViolator?.Violations.length} Violations
+                  {caughtViolator?.Violations.length} {caughtViolator!.Violations.length > 1 ? "Violations" : "Violation"}
                 </Badge>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">

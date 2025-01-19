@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { Spinner } from "react-activity";
 import "react-activity/dist/Spinner.css";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import useCaughtViolator from "../hooks/useCaughtViolator";
 
@@ -25,21 +26,22 @@ const ViolatorDetailPage = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-3rem)] bg-gray-50">
-      <main className="container mx-auto px-4 py-6 space-y-6">
+    <ScrollArea className="h-[calc(100vh-3rem)] w-full">
+      <div className="min-h-[calc(100vh-3rem)] bg-gray-50">
+        <main className="container mx-auto px-4 py-6 space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
+            <ProfileCard caughtViolator={caughtViolator} />
+            <ViolationStats violations={violations} />
+          </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <ProfileCard caughtViolator={caughtViolator} />
-          <ViolationStats violations={violations} />
-        </div>
-
-        <ViolationHistory
-          violations={violations}
-          filteredViolations={filteredViolations}
-          setFilteredViolations={setFilteredViolations}
-        />
-      </main>
-    </div>
+          <ViolationHistory
+            violations={violations}
+            filteredViolations={filteredViolations}
+            setFilteredViolations={setFilteredViolations}
+          />
+        </main>
+      </div>
+    </ScrollArea>
   );
 };
 
