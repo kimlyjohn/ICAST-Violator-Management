@@ -86,8 +86,8 @@ const HomePage = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4.75rem)] bg-background flex flex-col">
-      <main className="flex-1 container mx-auto px-4 py-12">
+    <div className="min-h-[calc(100vh-3rem)] bg-background flex flex-col">
+      <main className="flex-1 container mx-auto px-4 py-4">
         <div className="bg-card rounded-lg shadow-sm border border-color2">
           <Toolbar
             searchQuery={searchQuery}

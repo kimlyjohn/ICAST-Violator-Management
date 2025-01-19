@@ -23,7 +23,7 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
 
   return (
     <div
-      className={`relative flex text-left lg:text-base md:text-sm text-xs ml-4 ${
+      className={`relative flex text-left mr-2 lg:text-base md:text-sm text-xs ml-4 ${
         role !== "Encoder" && "hidden"
       } `}
     >
