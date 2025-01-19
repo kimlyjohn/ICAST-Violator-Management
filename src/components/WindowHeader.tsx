@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-// import Header from "./Header";
 
 const windowHeader: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
@@ -35,15 +34,15 @@ const windowHeader: React.FC = () => {
 
   return (
     <>
-      <div className="flex justify-end items-center bg-[#322723] text-white h-7 px-2 fixed top-0 left-0 right-0 z-50">
+      <div className="flex justify-end items-center bg-[#322723] text-white h-7  fixed top-0 left-0 right-0 z-50">
         <button
-          className="text-white hover:bg-gray-700 w-7 rounded p-1.5"
+          className="text-white hover:bg-muted/10 w-7 p-1.5"
           onClick={handleMinimize}
         >
           <img src="./minimize.png" alt="minimize" />
         </button>
         <button
-          className="text-white hover:bg-gray-700 w-7 rounded p-1.5"
+          className="text-white hover:bg-muted/10 w-7 p-1.5"
           onClick={handleMaximize}
         >
           {isMaximized ? (
@@ -53,7 +52,7 @@ const windowHeader: React.FC = () => {
           )}
         </button>
         <button
-          className="text-white hover:bg-red-500 w-7 rounded p-1.5"
+          className="text-white hover:bg-red-500 w-7 p-1.5"
           onClick={handleClose}
         >
           <img src="./close.png" alt="close" />

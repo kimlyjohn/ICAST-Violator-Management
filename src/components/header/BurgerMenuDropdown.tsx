@@ -6,18 +6,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import LogoutDialog from "./LogoutDialog";
-import { UserIcon } from "lucide-react";
+import { UserIcon, Menu } from "lucide-react";
 
 function BurgerMenuDropdown() {
   return (
     <DropdownMenu>
         <DropdownMenuTrigger>
-          <button className="flex items-center">
-            <img
-              src="../assets/burger-menu.png"
-              alt="Button Icon"
-              className="w-10 h-10 bg-color1 rounded-md"
-            />
+          <button className="flex items-center text-white p-2 rounded hover:bg-muted/10">
+            <Menu size={20} />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="mr-2 gap-2">
