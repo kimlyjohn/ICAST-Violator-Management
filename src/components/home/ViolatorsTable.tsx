@@ -51,7 +51,7 @@ const ViolatorsTable = ({ violators }: ViolatorsTableProps) => {
           </TableRow>
         </TableHeader>
       </Table>
-      <ScrollArea className="h-[calc(100vh-16rem)] w-full bg-color6">
+      <ScrollArea className="h-[calc(100vh-17.5rem)] w-full bg-color6">
         <Table>
           <TableBody>
             {violators.map((violator, index) => (
