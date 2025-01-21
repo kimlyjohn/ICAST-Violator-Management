@@ -8,7 +8,7 @@ const createWindow = () => {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    icon: path.join(__dirname, "public", "Logo.png"), // Path to the app logo
+    icon: path.join(__dirname, "public", "Logo.ico"), // Path to the app logo
     frame: false, // Removes default OS-provided header
     webPreferences: {
       nodeIntegration: true,

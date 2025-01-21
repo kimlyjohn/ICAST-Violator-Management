@@ -58,7 +58,7 @@
   },
   "build": {
     "appId": "com.icast.app",
-    "icon": "./public/Logo.png",
+    "icon": "./public/Logo.ico",
     "directories": {
       "output": "release"
     },
