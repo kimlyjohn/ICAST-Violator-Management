@@ -17,6 +17,9 @@ const createWindow = () => {
     },
   });
 
+  // Maximize the window when the app starts
+  mainWindow.maximize();
+
   const isDev = !app.isPackaged;
   const indexPath = path.join(__dirname, "dist", "index.html");
 
@@ -57,14 +60,6 @@ const createWindow = () => {
   // Send window state (whether maximized or not)
   ipcMain.handle("is-window-maximized", () => {
     return mainWindow.isMaximized();
-  });
-
-  app.on("ready", createWindow);
-
-  app.on("window-all-closed", () => {
-    if (process.platform !== "darwin") {
-      app.quit();
-    }
   });
 };
 
