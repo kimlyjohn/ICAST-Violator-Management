@@ -34,7 +34,7 @@ const ViolatorDetailPage = () => {
               violations={filteredViolations}
               caughtViolator={caughtViolator}
             />
-            <ViolationStats violations={violations} />
+            <ViolationStats violations={filteredViolations} />
           </div>
 
           <ViolationHistory
