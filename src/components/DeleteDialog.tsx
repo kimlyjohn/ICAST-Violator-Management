@@ -14,9 +14,20 @@ import { Trash2 } from "lucide-react";
 
 interface DeleteDialogProps {
   onDelete: () => void;
+  type?: "violator" | "violation";
 }
 
-const DeleteDialog = ({ onDelete }: DeleteDialogProps) => {
+const DeleteDialog = ({ onDelete, type = "violator" }: DeleteDialogProps) => {
+  const description =
+    type === "violator"
+      ? "This action will permanently remove the violator and all associated violations from the database. This cannot be undone."
+      : "This action will permanently remove the violation from the database. This cannot be undone.";
+
+  const title =
+    type === "violator"
+      ? "Are you sure you want to delete this violator?"
+      : "Are you sure you want to delete this violation?";
+
   return (
     <AlertDialog>
       <AlertDialogTrigger className="text-sm w-full flex items-center gap-2 hover:bg-muted">
@@ -25,10 +36,8 @@ const DeleteDialog = ({ onDelete }: DeleteDialogProps) => {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure you want to delete this violator?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action will permanently remove the violator and all associated violations from the database. This cannot be undone.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

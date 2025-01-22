@@ -14,11 +14,13 @@ import DeleteDialog from "./DeleteDialog";
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
   onEditButtonClick: () => void;
+  type?: "violator" | "violation";
 }
 
 const OptionsButton: React.FC<OptionsButtonProps> = ({
   onDeleteButtonCLick,
   onEditButtonClick,
+  type = "violator",
 }) => {
   const { role }: RoleContextType = useContext(RoleContext);
 
@@ -46,7 +48,7 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
               e.stopPropagation();
             }}
           >
-            <DeleteDialog onDelete={onDeleteButtonCLick} />
+            <DeleteDialog type={type} onDelete={onDeleteButtonCLick} />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
