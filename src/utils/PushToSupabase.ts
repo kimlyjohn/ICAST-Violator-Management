@@ -1,59 +1,58 @@
 import db from "./localDB";
 import supabase from "./supabase";
+import { CaughtViolator, Violator, Violation } from "@/types/violator.types";
+
+type SyncTable = "CaughtViolators" | "Violations";
+type SyncAction = "add" | "update" | "delete";
+type SyncPayload = Violation | Violator | CaughtViolator;
 
 const pushToSupabase = async () => {
+  if (!navigator.onLine) {
+    console.log("Offline, skipping sync.");
+    return;
+  }
+
   const syncQueue = await db.SyncQueue.toArray();
 
+  const actionHandlers = {
+    add: async (tableName: SyncTable, payload: SyncPayload) => {
+      const { error } = await supabase.from(tableName).insert([payload]);
+      if (error) throw error;
+    },
+
+    update: async (tableName: SyncTable, payload: SyncPayload) => {
+      const { error } = await supabase
+        .from(tableName)
+        .update(payload)
+        .eq("id", payload.id);
+      if (error) throw error;
+    },
+
+    delete: async (tableName: SyncTable, payload: SyncPayload) => {
+      const { error } = await supabase
+        .from(tableName)
+        .delete()
+        .eq("id", payload.id);
+      if (error) throw error;
+    },
+  };
+
   for (const item of syncQueue) {
-    const { table_name, action, payload } = item;
-    console.log("table_data: ", payload);
+    const { table_name, action, payload, id: queueId } = item;
+    console.log("Processing:", action, payload);
 
     try {
-      if (navigator.onLine) {
-        switch (action) {
-          case "add": {
-            const { error: InsertError } = await supabase
-              .from(table_name)
-              .insert([payload]);
-            if (InsertError) {
-              throw InsertError;
-            }
-            break;
-          }
-          case "update": {
-            const { error: updateError } = await supabase
-              .from(table_name)
-              .update(payload)
-              .eq("id", payload.id);
-            if (updateError) {
-              throw updateError;
-            }
-            break;
-          }
-          case "delete": {
-            const { error: deleteError } = await supabase
-              .from(table_name)
-              .delete()
-              .eq("id", payload.id);
-            if (deleteError) {
-              throw deleteError;
-            }
-            break;
-          }
-          default: {
-            console.error(`Invalid action: ${action}`);
-            continue;
-          }
-        }
-
-        // Remove successfully synced item from SyncQueue
-        await db.SyncQueue.delete(item.id);
-        console.log("removed unsynced item: ", item.id);
-      } else {
-        return;
+      const handler = actionHandlers[action as SyncAction];
+      if (!handler) {
+        console.error(`Invalid action: ${action}`);
+        continue;
       }
+
+      await handler(table_name, payload);
+      await db.SyncQueue.delete(queueId);
+      console.log("Removed synced item:", queueId);
     } catch (error) {
-      console.log(`Failed to sync ${action} for ${table_name}:`, error);
+      console.error(`Failed to sync ${action} for ${table_name}:`, error);
     }
   }
 };

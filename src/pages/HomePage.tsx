@@ -3,12 +3,11 @@ import useCaughtViolators from "../hooks/useCaughtViolators";
 import Toolbar from "@/components/home/Toolbar";
 import ViolatorsTable from "@/components/home/ViolatorsTable";
 import ResultsFooter from "@/components/home/ResultsFooter";
-import { Spinner } from "react-activity";
 import "react-activity/dist/Spinner.css";
 import { CaughtViolator } from "@/types/violator.types";
 
 const HomePage = () => {
-  const { caughtViolators, loading } = useCaughtViolators();
+  const { caughtViolators, setCaughtViolators, loading } = useCaughtViolators();
   const [searchQuery, setSearchQuery] = useState("");
 
   // State for filtered violators
@@ -77,18 +76,12 @@ const HomePage = () => {
     setIsDateAsc(!isDateAsc); // Toggle state
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-[calc(100vh-3rem)] flex items-center justify-center">
-        <Spinner color="#10B981" size={32} speed={1} />
-      </div>
-    );
-  }
+  if (loading) return;
 
   return (
     <div className="min-h-[calc(100vh-3rem)] bg-background flex flex-col">
-      <main className="flex-1 container mx-auto px-4 py-4">
-        <div className="bg-card rounded-lg shadow-sm border border-color2">
+      <main className="flex-1 container mx-auto py-4 flex justify-center items-center">
+        <div className="bg-card rounded-lg shadow-sm border border-color2 w-[90%] h-full">
           <Toolbar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -97,7 +90,10 @@ const HomePage = () => {
             toggleName={toggleSortByName}
             toggleDate={toggleSortByDate}
           />
-          <ViolatorsTable violators={violators} />
+          <ViolatorsTable
+            setViolators={setCaughtViolators}
+            violators={violators}
+          />
           <ResultsFooter count={violators.length} />
         </div>
       </main>
