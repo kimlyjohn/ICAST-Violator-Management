@@ -110,7 +110,12 @@ const ViolationHistory = ({
           <TabsContent value="all" className="mt-0">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredViolations.map((violation) => (
-                <ViolationsCard key={violation.id} {...violation} />
+                <ViolationsCard
+                  key={violation.id}
+                  violations={violations}
+                  setViolations={setFilteredViolations}
+                  {...violation}
+                />
               ))}
             </div>
           </TabsContent>
@@ -119,7 +124,12 @@ const ViolationHistory = ({
               {filteredViolations
                 .filter((violation) => violation.paid)
                 .map((violation) => (
-                  <ViolationsCard key={violation.id} {...violation} />
+                  <ViolationsCard
+                    key={violation.id}
+                    violations={violations}
+                    setViolations={setFilteredViolations}
+                    {...violation}
+                  />
                 ))}
             </div>
           </TabsContent>
@@ -128,7 +138,12 @@ const ViolationHistory = ({
               {filteredViolations
                 .filter((violation) => !violation.paid)
                 .map((violation) => (
-                  <ViolationsCard key={violation.id} {...violation} />
+                  <ViolationsCard
+                    key={violation.id}
+                    violations={violations}
+                    setViolations={setFilteredViolations}
+                    {...violation}
+                  />
                 ))}
             </div>
           </TabsContent>

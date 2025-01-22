@@ -30,8 +30,11 @@ const ViolatorDetailPage = () => {
       <div className="min-h-[calc(100vh-3rem)] bg-gray-50">
         <main className="container mx-auto px-4 py-6 space-y-6">
           <div className="grid gap-6 md:grid-cols-3">
-            <ProfileCard caughtViolator={caughtViolator} />
-            <ViolationStats violations={violations} />
+            <ProfileCard
+              violations={filteredViolations}
+              caughtViolator={caughtViolator}
+            />
+            <ViolationStats violations={filteredViolations} />
           </div>
 
           <ViolationHistory

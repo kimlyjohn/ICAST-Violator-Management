@@ -3,15 +3,30 @@ import { Card, CardContent } from "../ui/card";
 import { Calendar } from "lucide-react";
 import { Badge } from "../ui/badge";
 import OptionsButton from "../OptionsButton";
+import useDelete from "@/hooks/useDelete";
+import pushToSupabase from "@/utils/PushToSupabase";
 
-const ViolationsCard = ({ ...violation }: Partial<Violation>) => {
+interface ViolationsCardProps {
+  violations: Violation[];
+  setViolations: (violations: Violation[]) => void;
+}
+
+const ViolationsCard = ({
+  setViolations,
+  violations,
+  ...violation
+}: Violation & ViolationsCardProps) => {
   const date = new Date(violation.violation_date!).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
-  const handleDelete = () => {};
+  const { deleteData } = useDelete("Violations");
+
+  const handleDelete = async (violation: Violation) => {
+    deleteData(violation).then(() => pushToSupabase());
+  };
 
   const handleEdit = () => {};
 
@@ -24,7 +39,14 @@ const ViolationsCard = ({ ...violation }: Partial<Violation>) => {
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <span className="text-xs sm:text-sm font-medium">{date}</span>
               <OptionsButton
-                onDeleteButtonCLick={handleDelete}
+                type="violation"
+                onDeleteButtonCLick={() => {
+                  handleDelete(violation).then(() =>
+                    setViolations(
+                      violations.filter((v) => v.id !== violation.id)
+                    )
+                  );
+                }}
                 onEditButtonClick={handleEdit}
               />
             </div>
@@ -47,7 +69,9 @@ const ViolationsCard = ({ ...violation }: Partial<Violation>) => {
           </div>
           <div className="flex justify-between">
             <span className="text-xs sm:text-sm font-medium">OR No.</span>
-            <span className="text-xs sm:text-sm">{violation.OR_number || "N/A"}</span>
+            <span className="text-xs sm:text-sm">
+              {violation.OR_number || "N/A"}
+            </span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-xs sm:text-sm font-medium">
