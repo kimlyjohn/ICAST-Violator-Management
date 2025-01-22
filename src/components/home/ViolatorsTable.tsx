@@ -15,18 +15,25 @@ import OptionsButton from "@/components/OptionsButton";
 
 import { useNavigate } from "react-router-dom";
 
+import useDelete from "@/hooks/useDelete";
+import pushToSupabase from "@/utils/PushToSupabase";
+
 interface ViolatorsTableProps {
   violators: CaughtViolator[];
+  setViolators: (violators: CaughtViolator[]) => void;
 }
 
-const ViolatorsTable = ({ violators }: ViolatorsTableProps) => {
+const ViolatorsTable = ({ violators, setViolators }: ViolatorsTableProps) => {
+  const { deleteData } = useDelete("CaughtViolators");
   const navigate = useNavigate();
 
   const handleRowClick = (id: string) => {
     navigate(`/detail/${id}`);
   };
 
-  const handleDelete = () => {};
+  const handleDelete = async (violator: CaughtViolator) => {
+    deleteData(violator).then(() => pushToSupabase());
+  };
 
   const handleEdit = () => {};
 
@@ -95,7 +102,13 @@ const ViolatorsTable = ({ violators }: ViolatorsTableProps) => {
                     </Badge>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <OptionsButton
-                        onDeleteButtonCLick={handleDelete}
+                        onDeleteButtonCLick={() => {
+                          handleDelete(violator).then(() => {
+                            setViolators(
+                              violators.filter((v) => v.id !== violator.id)
+                            );
+                          });
+                        }}
                         onEditButtonClick={handleEdit}
                       />
                     </div>

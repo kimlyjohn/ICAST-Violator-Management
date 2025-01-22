@@ -72,7 +72,7 @@ export type Database = {
           apprehender_type: Database["public"]["Enums"]["Apprehendor_type"];
           created_at: string;
           id: string;
-          OR_number: number;
+          OR_number: number | null | null | null | null;
           paid: boolean;
           violation_date: string;
           violation_place: string;
@@ -84,7 +84,7 @@ export type Database = {
           apprehender_type: Database["public"]["Enums"]["Apprehendor_type"];
           created_at: string;
           id: string;
-          OR_number: number;
+          OR_number: number | null | null | null | null;
           paid?: boolean;
           violation_date: string;
           violation_place: string;

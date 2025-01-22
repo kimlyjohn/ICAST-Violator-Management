@@ -5,19 +5,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil } from "lucide-react";
 import RoleContext from "@/context/RoleProvider";
 import { RoleContextType } from "@/types/auth.types";
 import { useContext } from "react";
+import DeleteDialog from "./DeleteDialog";
 
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
   onEditButtonClick: () => void;
+  type?: "violator" | "violation";
 }
 
 const OptionsButton: React.FC<OptionsButtonProps> = ({
   onDeleteButtonCLick,
   onEditButtonClick,
+  type = "violator",
 }) => {
   const { role }: RoleContextType = useContext(RoleContext);
 
@@ -40,11 +43,12 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
             Edit
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={onDeleteButtonCLick}
-            className="flex items-center gap-2"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
           >
-            <Trash2 size={12} />
-            Delete
+            <DeleteDialog type={type} onDelete={onDeleteButtonCLick} />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
