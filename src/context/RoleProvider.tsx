@@ -1,6 +1,6 @@
 import React, { createContext, useState } from "react";
 
-const RoleContext = createContext({});
+export const RoleContext = createContext({});
 
 export const RoleProvider = ({ children }: { children: React.ReactNode }) => {
   const [role, setRole] = useState<string>();

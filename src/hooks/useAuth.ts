@@ -13,7 +13,7 @@ const useAuth = () => {
 
   useEffect(() => {
     // Define the email-to-role mapping
-    const emailRoleMap: Record<string, string> = {
+    const emailRoleMap: Record<string, "Encoder" | "Police" | "Agent"> = {
       "encoder@gmail.com": "Encoder",
       "police@gmail.com": "Police",
       "agent@gmail.com": "Agent",

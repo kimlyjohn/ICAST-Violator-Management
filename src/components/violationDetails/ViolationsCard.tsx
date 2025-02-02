@@ -28,7 +28,7 @@ const ViolationsCard = ({
     deleteData(violation).then(() => pushToSupabase());
   };
 
-  const handleEdit = () => {};
+  // const handleEdit = () => {};
 
   return (
     <Card key={violation.id} className="overflow-hidden">
@@ -39,7 +39,8 @@ const ViolationsCard = ({
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <span className="text-xs sm:text-sm font-medium">{date}</span>
               <OptionsButton
-                type="violation"
+                type="Violations"
+                data={violation}
                 onDeleteButtonCLick={() => {
                   handleDelete(violation).then(() =>
                     setViolations(
@@ -47,7 +48,6 @@ const ViolationsCard = ({
                     )
                   );
                 }}
-                onEditButtonClick={handleEdit}
               />
             </div>
             <Badge variant={violation.paid ? "success" : "destructive"}>

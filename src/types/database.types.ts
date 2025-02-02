@@ -124,7 +124,7 @@ export type Database = {
       Apprehendor_type: "Officer" | "Agent";
       Civil_status: "Single" | "Married";
       Sex: "Male" | "Female";
-      Violator_type: "Student" | "Civilian";
+      Violator_type: "Student" | "Civilian" | "Minor";
     };
     CompositeTypes: {
       [_ in never]: never;
