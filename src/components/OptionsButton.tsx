@@ -5,22 +5,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { Ellipsis, Pencil } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import RoleContext from "@/context/RoleProvider";
 import { RoleContextType } from "@/types/auth.types";
 import { useContext } from "react";
 import DeleteDialog from "./DeleteDialog";
+import UpdateSideSheet from "./UpdateSideSheet";
+import { Violation, Violator } from "@/types/violator.types";
 
 interface OptionsButtonProps {
   onDeleteButtonCLick: () => void;
-  onEditButtonClick: () => void;
-  type?: "violator" | "violation";
+  data?: Violator | Violation;
+  type?: "CaughtViolators" | "Violations";
 }
 
 const OptionsButton: React.FC<OptionsButtonProps> = ({
   onDeleteButtonCLick,
-  onEditButtonClick,
-  type = "violator",
+  type = "CaughtViolators",
+  data,
 }) => {
   const { role }: RoleContextType = useContext(RoleContext);
 
@@ -36,11 +38,13 @@ const OptionsButton: React.FC<OptionsButtonProps> = ({
         </DropdownMenuTrigger>
         <DropdownMenuContent className="mr-2 gap-2">
           <DropdownMenuItem
-            onClick={onEditButtonClick}
-            className="flex items-center gap-2"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            // className="flex items-center gap-2"
           >
-            <Pencil size={12} />
-            Edit
+            <UpdateSideSheet type={type} data={data!} />
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={(e) => {

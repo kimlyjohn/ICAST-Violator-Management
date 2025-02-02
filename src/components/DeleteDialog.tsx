@@ -14,19 +14,19 @@ import { Trash2 } from "lucide-react";
 
 interface DeleteDialogProps {
   onDelete: () => void;
-  type?: "violator" | "violation";
+  type?: "CaughtViolators" | "Violations";
 }
 
-const DeleteDialog = ({ onDelete, type = "violator" }: DeleteDialogProps) => {
+const DeleteDialog = ({ onDelete, type = "CaughtViolators" }: DeleteDialogProps) => {
   const description =
-    type === "violator"
+    type === "Violations"
       ? "This action will permanently remove the violator and all associated violations from the database. This cannot be undone."
       : "This action will permanently remove the violation from the database. This cannot be undone.";
 
   const title =
-    type === "violator"
+    type === "CaughtViolators"
       ? "Are you sure you want to delete this violator?"
-      : "Are you sure you want to delete this violation?";
+      : "Are you sure you want to delete this violation record?";
 
   return (
     <AlertDialog>
