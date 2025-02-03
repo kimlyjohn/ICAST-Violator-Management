@@ -36,7 +36,9 @@ export interface Violation {
   violator_type: Database["public"]["Enums"]["Violator_type"];
   apprehender_type: Database["public"]["Enums"]["Apprehendor_type"];
   apprehender_name: string;
-  OR_number: number;
+  smoking_product: Database["public"]["Enums"]["Smoking_product"];
+  cigarette_brand: string;
+  OR_number: number | null;
   paid: boolean;
   created_at: string;
 }
