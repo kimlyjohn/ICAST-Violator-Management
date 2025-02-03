@@ -89,6 +89,22 @@ const ViolationsCard = ({
               {violation.apprehender_type}
             </Badge>
           </div>
+          <div className="flex justify-between">
+            <span className="text-xs sm:text-sm font-medium">
+              Smoking Product Type
+            </span>
+            <Badge variant="secondary" className="text-xs">
+              {violation.smoking_product}
+            </Badge>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-xs sm:text-sm font-medium">
+              Cigarette brand
+            </span>
+            <Badge variant="secondary" className="text-xs">
+              {violation.cigarette_brand}
+            </Badge>
+          </div>
         </div>
       </CardContent>
     </Card>

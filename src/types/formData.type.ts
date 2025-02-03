@@ -12,6 +12,8 @@ export interface FormData {
   ViolatorType: string;
   ApprehenderName: string;
   ApprehenderType: string;
+  SmokingProductType: string;
+  CigaretteBrand: string;
   ORNumber: string;
   PaymentStatus: string;
 }

@@ -22,6 +22,8 @@ export const formDataFormatter = (data: FormData) => {
     OR_number: parseInt(data.ORNumber),
     apprehender_name: data.ApprehenderName,
     apprehender_type: data.ApprehenderType === "Agent" ? "Agent" : "Officer",
+    smoking_product: data.SmokingProductType === "Cigarette" ? "Cigarette" : "Vape",
+    cigarette_brand: data.CigaretteBrand,
     paid: data.PaymentStatus === "Paid" ? true : false,
     violation_date: data.DateApprehended,
     id: uuid(),

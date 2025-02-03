@@ -116,6 +116,67 @@ const ViolationDetails = ({ formData, errors, handleChange }: Props) => {
             )}
           </div>
         </div>
+
+        <div className="flex gap-2">
+          <div className="flex-1">
+            <label className="block text-sm">Smoking Product Type:</label>
+            <select
+              name="SmokingProductType"
+              value={formData.SmokingProductType}
+              onChange={(e) => {
+                const value = e.target.value;
+                handleChange(e);
+                handleChange({
+                  ...e,
+                  target: {
+                    ...e.target,
+                    name: "CigaretteBrand",
+                    value: value === "Vape" ? "NONE" : "",
+                  },
+                });
+              }}
+              className={`w-full px-3 py-2 border-2 focus:outline-none focus:ring-1 focus:ring-${
+                errors.SmokingProductType ? "red-700" : "gray-700"
+              } ${
+                errors.SmokingProductType ? "border-red-700" : "border-gray-700"
+              } rounded-md`}
+              required
+            >
+              <option value="">--Select--</option>
+              <option value="Vape">Vape</option>
+              <option value="Cigarette">Cigarette</option>
+            </select>
+            {errors.SmokingProductType && (
+              <p className="text-red-700 text-sm">{errors.SmokingProductType}</p>
+            )}
+          </div>
+
+          <div className="flex-1">
+            <label className="block text-sm">Cigarette Brand:</label>
+            <input
+              type="text"
+              name="CigaretteBrand"
+              value={formData.CigaretteBrand}
+              onChange={handleChange}
+              disabled={formData.SmokingProductType === "Vape"}
+              className={`w-full px-3 py-2 border-2 focus:outline-none focus:ring-1 focus:ring-${
+                errors.CigaretteBrand ? "red-700" : "gray-700"
+              } ${
+                errors.CigaretteBrand ? "border-red-700" : "border-gray-700"
+              } rounded-md ${
+                formData.SmokingProductType === "Vape" ? "bg-gray-200 cursor-not-allowed" : ""
+              }`}
+              required
+            />
+            {errors.CigaretteBrand && (
+              <p className="text-red-700 text-sm">{errors.CigaretteBrand}</p>
+            )}
+          </div>
+        </div>
+
+
+
+
       </div>
     </div>
   );
