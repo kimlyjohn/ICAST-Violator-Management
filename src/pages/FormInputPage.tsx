@@ -49,7 +49,9 @@ const FormInputPage: React.FC = () => {
   });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLButtonElement
+    >
   ) => {
     setFormData({
       ...formData,
@@ -175,13 +177,17 @@ const FormInputPage: React.FC = () => {
 
   return (
     <div className="bg-white min-h-[calc(100vh-3rem)]">
-      <Toaster position="top-center" reverseOrder={false} />
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+      />
       <div className=" flex flex-col w-full h-[92vh] justify-center items-center">
         <div className=" text-white main-form flex flex-col w-[60%] min-h-[70%] justify-between bg-color5 border border-color2 shadow-md shadow-gray-500 p-6 rounded-lg">
           <div className=" flex w-full items-center justify-center">
             {currentStep === 1 && (
               <PersonalDetails
                 formData={formData}
+                setFormData={setFormData}
                 checkViolatorExists={checkViolatorExists}
                 handleChange={handleChange}
                 errors={errors}
@@ -219,8 +225,7 @@ const FormInputPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="px-4 py-2 w-20 h-11 bg-red-700 hover:bg-[#e93b3b] transition-all text-white rounded-md"
-                >
+                  className="px-4 py-2 w-20 h-11 bg-red-700 hover:bg-[#e93b3b] transition-all text-white rounded-md">
                   Cancel
                 </button>
               ) : (
@@ -228,8 +233,7 @@ const FormInputPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleBackClick}
-                    className="px-4 py-2 h-11 w-20 bg-color1 text-white rounded-md"
-                  >
+                    className="px-4 py-2 h-11 w-20 bg-color1 text-white rounded-md">
                     Back
                   </button>
                 </>
@@ -240,10 +244,13 @@ const FormInputPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNextClick}
-                    className="flex px-4 py-2 bg-color1 hover:bg-color2 transition-all h-11 w-20 text-white rounded-md items-center justify-center"
-                  >
+                    className="flex px-4 py-2 bg-color1 hover:bg-color2 transition-all h-11 w-20 text-white rounded-md items-center justify-center">
                     {loading ? (
-                      <Spinner size={10} color="#fff" animating={loading} />
+                      <Spinner
+                        size={10}
+                        color="#fff"
+                        animating={loading}
+                      />
                     ) : (
                       "Next"
                     )}
@@ -252,10 +259,13 @@ const FormInputPage: React.FC = () => {
                   <button
                     type="submit"
                     onClick={handleSubmit}
-                    className="flex px-4 py-2 h-11 w-20 bg-green-700 hover:bg-[#24b258] text-white rounded-md items-center justify-center"
-                  >
+                    className="flex px-4 py-2 h-11 w-20 bg-green-700 hover:bg-[#24b258] text-white rounded-md items-center justify-center">
                     {loading ? (
-                      <Spinner size={10} color="#fff" animating={loading} />
+                      <Spinner
+                        size={10}
+                        color="#fff"
+                        animating={loading}
+                      />
                     ) : (
                       "Submit"
                     )}
