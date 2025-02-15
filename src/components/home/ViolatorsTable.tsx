@@ -1,4 +1,4 @@
-import { CaughtViolator } from "@/types/violator.types";
+import { CaughtViolator, Violator } from "@/types/violator.types";
 import {
   Table,
   TableBody,
@@ -19,11 +19,11 @@ import useDelete from "@/hooks/useDelete";
 import pushToSupabase from "@/utils/PushToSupabase";
 
 interface ViolatorsTableProps {
-  violators: CaughtViolator[];
+  caughtViolators: CaughtViolator[];
   setViolators: (violators: CaughtViolator[]) => void;
 }
 
-const ViolatorsTable = ({ violators, setViolators }: ViolatorsTableProps) => {
+const ViolatorsTable = ({ caughtViolators, setViolators }: ViolatorsTableProps) => {
   const { deleteData } = useDelete("CaughtViolators");
   const navigate = useNavigate();
 
@@ -35,7 +35,10 @@ const ViolatorsTable = ({ violators, setViolators }: ViolatorsTableProps) => {
     deleteData(violator).then(() => pushToSupabase());
   };
 
-  const handleEdit = () => {};
+  const removeViolationsProperty = (caughtViolators: CaughtViolator): Violator => {
+    const { Violations, ...violator } = caughtViolators;
+    return violator as Violator
+  }
 
   return (
     <div className="overflow-x-auto w-full">
@@ -61,7 +64,7 @@ const ViolatorsTable = ({ violators, setViolators }: ViolatorsTableProps) => {
       <ScrollArea className="h-[calc(100vh-17.5rem)] w-full bg-color6">
         <Table>
           <TableBody>
-            {violators.map((violator, index) => (
+            {caughtViolators.map((violator, index) => (
               <TableRow
                 onClick={() => handleRowClick(violator.id)}
                 key={index}
@@ -102,14 +105,15 @@ const ViolatorsTable = ({ violators, setViolators }: ViolatorsTableProps) => {
                     </Badge>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <OptionsButton
+                        data={removeViolationsProperty(violator)}
+                        type="CaughtViolators"
                         onDeleteButtonCLick={() => {
                           handleDelete(violator).then(() => {
                             setViolators(
-                              violators.filter((v) => v.id !== violator.id)
+                              caughtViolators.filter((v) => v.id !== violator.id)
                             );
                           });
                         }}
-                        onEditButtonClick={handleEdit}
                       />
                     </div>
                   </div>

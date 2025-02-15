@@ -92,7 +92,7 @@ const HomePage = () => {
           />
           <ViolatorsTable
             setViolators={setCaughtViolators}
-            violators={violators}
+            caughtViolators={violators}
           />
           <ResultsFooter count={violators.length} />
         </div>

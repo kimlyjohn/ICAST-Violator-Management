@@ -8,7 +8,7 @@ import toast, { Toaster } from "react-hot-toast";
 import type { FormData } from "../types/formData.type";
 import useInsertViolator from "../hooks/useInsertViolator";
 
-// FORM COMPOENENTS
+// FORM COMPONENTS
 import PersonalDetails from "../components/forms/PersonalDetails";
 import AddressAndDemographics from "../components/forms/AddressAndDemographics";
 import ViolationDetails from "../components/forms/ViolationDetails";
@@ -29,6 +29,8 @@ const FormInputPage: React.FC = () => {
     ViolatorType: "",
     ApprehenderName: "",
     ApprehenderType: "",
+    SmokingProductType: "",
+    CigaretteBrand: "",
     ORNumber: "",
     PaymentStatus: "Unpaid",
   };
@@ -53,16 +55,25 @@ const FormInputPage: React.FC = () => {
       HTMLInputElement | HTMLSelectElement | HTMLButtonElement
     >
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
 
     // Clear errors when user types/selects a value
-    if (e.target.value !== "") {
+    if (value !== "") {
       setErrors((prevErrors) => ({
         ...prevErrors,
-        [e.target.name]: "",
+        [name]: "",
+      }));
+    }
+
+    // Special handling for SmokingProductType to reset CigaretteBrand field
+    if (name === "SmokingProductType") {
+      setFormData((prevState) => ({
+        ...prevState,
+        CigaretteBrand: value === "Vape" ? "NONE" : "",
       }));
     }
   };

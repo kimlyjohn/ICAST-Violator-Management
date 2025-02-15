@@ -70,6 +70,8 @@ export type Database = {
         Row: {
           apprehender_name: string;
           apprehender_type: Database["public"]["Enums"]["Apprehendor_type"];
+          smoking_product: Database["public"]["Enums"]["Smoking_product"];
+          cigarette_brand: string;
           created_at: string;
           id: string;
           OR_number: number | null | null | null | null;
@@ -82,6 +84,8 @@ export type Database = {
         Insert: {
           apprehender_name: string;
           apprehender_type: Database["public"]["Enums"]["Apprehendor_type"];
+          smoking_product: Database["public"]["Enums"]["Smoking_product"];
+          cigarette_brand: string;
           created_at: string;
           id: string;
           OR_number: number | null | null | null | null;
@@ -94,6 +98,8 @@ export type Database = {
         Update: {
           apprehender_name?: string;
           apprehender_type?: Database["public"]["Enums"]["Apprehendor_type"];
+          smoking_product?: Database["public"]["Enums"]["Smoking_product"];
+          cigarette_brand?: string;
           created_at?: string;
           id?: string;
           OR_number?: number;
@@ -124,7 +130,8 @@ export type Database = {
       Apprehendor_type: "Officer" | "Agent";
       Civil_status: "Single" | "Married";
       Sex: "Male" | "Female";
-      Violator_type: "Student" | "Civilian";
+      Violator_type: "Student" | "Civilian" | "Minor";
+      Smoking_product: "Cigarette" | "Vape";
     };
     CompositeTypes: {
       [_ in never]: never;
