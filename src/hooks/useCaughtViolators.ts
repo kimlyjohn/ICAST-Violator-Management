@@ -1,14 +1,15 @@
 import { useEffect, useState, useContext } from "react";
-import { CaughtViolator } from "../types/violator.types";
 import db from "../utils/localDB";
 
 import RoleContext from "../context/RoleProvider";
 import type { RoleContextType } from "../types/auth.types";
 
+import { useCaughtViolatorsStore } from "../stores/caughtViolatorsStore";
+
 const useCaughtViolators = () => {
-  const [caughtViolators, setCaughtViolators] = useState<
-    CaughtViolator[] | undefined
-  >([]);
+  const caughtViolators = useCaughtViolatorsStore(state => state.caughtViolators);
+  const setCaughtViolators = useCaughtViolatorsStore(state => state.setCaughtViolators);
+
   const [error, setError] = useState<unknown | null>(null);
   const [loading, setLoading] = useState(true);
 

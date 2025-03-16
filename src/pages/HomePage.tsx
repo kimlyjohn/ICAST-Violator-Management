@@ -5,10 +5,14 @@ import ViolatorsTable from "@/components/home/ViolatorsTable";
 import ResultsFooter from "@/components/home/ResultsFooter";
 import "react-activity/dist/Spinner.css";
 import { CaughtViolator } from "@/types/violator.types";
+import { useCaughtViolatorsStore } from "@/stores/caughtViolatorsStore";
 
 const HomePage = () => {
-  const { caughtViolators, setCaughtViolators, loading } = useCaughtViolators();
+  const { loading } = useCaughtViolators();
   const [searchQuery, setSearchQuery] = useState("");
+  
+  const caughtViolators = useCaughtViolatorsStore(state => state.caughtViolators);
+  const setCaughtViolators = useCaughtViolatorsStore(state => state.setCaughtViolators);
 
   // State for filtered violators
   const [violators, setViolators] = useState<CaughtViolator[]>([]);

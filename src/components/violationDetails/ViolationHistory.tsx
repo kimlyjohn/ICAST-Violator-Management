@@ -38,7 +38,7 @@ const ViolationHistory = ({
             violation.apprehender_name
               .toLowerCase()
               .includes(searchTerm.toLowerCase()) ||
-            violation.OR_number.toString().includes(searchTerm)
+            violation.OR_number?.toString().includes(searchTerm) || "N/A"
         )
       );
     } else {

@@ -55,7 +55,7 @@ const ViolationsCard = ({
             </Badge>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            {violation.violation_place}
+            {violation.violation_place || "N/A"}
           </p>
         </div>
         <div className="p-4 space-y-2">
@@ -64,7 +64,7 @@ const ViolationsCard = ({
               Apprehender Name
             </span>
             <span className="text-xs sm:text-sm">
-              {violation.apprehender_name}
+              {violation.apprehender_name || "N/A"}
             </span>
           </div>
           <div className="flex justify-between">
@@ -78,7 +78,7 @@ const ViolationsCard = ({
               Violator Type
             </span>
             <Badge variant="secondary" className="text-xs">
-              {violation.violator_type}
+              {violation.violator_type || "N/A"}
             </Badge>
           </div>
           <div className="flex justify-between">
@@ -86,7 +86,7 @@ const ViolationsCard = ({
               Apprehender Type
             </span>
             <Badge variant="secondary" className="text-xs">
-              {violation.apprehender_type}
+              {violation.apprehender_type || "N/A"}
             </Badge>
           </div>
           <div className="flex justify-between">
@@ -94,7 +94,7 @@ const ViolationsCard = ({
               Smoking Product Type
             </span>
             <Badge variant="secondary" className="text-xs">
-              {violation.smoking_product}
+              {violation.smoking_product || "N/A"}
             </Badge>
           </div>
           <div className="flex justify-between">
@@ -102,7 +102,7 @@ const ViolationsCard = ({
               Cigarette brand
             </span>
             <Badge variant="secondary" className="text-xs">
-              {violation.cigarette_brand}
+              {violation.cigarette_brand === "NONE" || !violation.cigarette_brand ? "N/A" : violation.cigarette_brand}
             </Badge>
           </div>
         </div>
