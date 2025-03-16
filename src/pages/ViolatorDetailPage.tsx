@@ -10,9 +10,16 @@ import ViolationHistory from "@/components/violationDetails/ViolationHistory";
 import ProfileCard from "@/components/violationDetails/ProfileCard";
 import ViolationStats from "@/components/violationDetails/ViolationStats";
 
+import { useCaughtViolatorStore } from "@/stores/caughtViolatorStore";
+import { useViolationsStore } from "@/stores/violationsStore";
+
 const ViolatorDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const { caughtViolator, violations, loading } = useCaughtViolator(id!);
+  const { loading } = useCaughtViolator(id!);
+
+  const caughtViolator = useCaughtViolatorStore(state => state.caughtViolator);
+  const violations = useViolationsStore(state => state.violations);
+
   const [filteredViolations, setFilteredViolations] = useState(violations);
 
   console.log("Violations: ", filteredViolations);
@@ -32,7 +39,7 @@ const ViolatorDetailPage = () => {
           <div className="grid gap-6 md:grid-cols-3">
             <ProfileCard
               violations={filteredViolations}
-              caughtViolator={caughtViolator}
+              caughtViolator={caughtViolator!}
             />
             <ViolationStats violations={filteredViolations} />
           </div>

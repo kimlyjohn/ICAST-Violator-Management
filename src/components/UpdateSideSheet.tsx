@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,6 @@ import type {
   Violation,
   Violator,
 } from "@/types/violator.types";
-import { useState, useEffect } from "react";
 import {
   Select,
   SelectContent,
@@ -26,6 +26,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import pushToSupabase from "@/utils/PushToSupabase";
+
+import { useViolationsStore } from "@/stores/violationsStore";
+import { useCaughtViolatorsStore } from "@/stores/caughtViolatorsStore";
 
 interface UpdateSideSheetProps {
   type: "CaughtViolators" | "Violations";
@@ -36,7 +39,10 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
   const { updateData, loading } = useUpdate(type);
   const [formData, setFormData] = useState<Violator | Violation>(data);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  // Local state to control the sheet's open state
+  const [open, setOpen] = useState(false);
 
+  // Sync form state with incoming data.
   useEffect(() => {
     setFormData(data);
   }, [data]);
@@ -47,7 +53,6 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
-    // Clear the error for this field when it's changed
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
@@ -79,7 +84,6 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
           .replace(/\b\w/g, (l) => l.toUpperCase())} is required`;
       }
     });
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -89,11 +93,28 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
   ) => {
     e.preventDefault();
     if (validateForm()) {
-      console.log("updating...");
+      console.log("Updating data...");
       await updateData(formData);
-      console.log("updated");
+      console.log("Data updated");
+
+      if (type === "CaughtViolators") {
+        useCaughtViolatorsStore.getState().updateCaughtViolator(
+          formData.id,
+          formData as CaughtViolator
+        );
+        console.log("Caught violator updated in store");
+      } else {
+        useViolationsStore.getState().updateViolation(
+          formData.id,
+          formData as Violation
+        );
+        console.log("Violation updated in caught violator store");
+      }
+
       await pushToSupabase();
-      console.log("pushed");
+      console.log("Data pushed to Supabase. Update complete!");
+      // Close the side sheet after successful update
+      setOpen(false);
     }
   };
 
@@ -210,7 +231,7 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
           <FormField
             label="OR Number"
             name="OR_number"
-            value={violation.OR_number.toString()}
+            value={violation.OR_number?.toString() || "N/A"}
             onChange={handleChange}
             error={errors.OR_number}
           />
@@ -228,9 +249,12 @@ const UpdateSideSheet = ({ type, data }: UpdateSideSheetProps) => {
   };
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <div className="text-sm w-full flex items-center gap-2 hover:bg-muted">
+        <div
+          className="text-sm w-full flex items-center gap-2 hover:bg-muted"
+          onClick={() => setOpen(true)}
+        >
           <Pencil className="h-4 w-4" /> Edit
         </div>
       </SheetTrigger>

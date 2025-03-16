@@ -1,13 +1,18 @@
 import { useEffect, useState, useContext } from "react";
-import { Violation, CaughtViolator } from "../types/violator.types";
 import db from "../utils/localDB";
 
 import RoleContext from "../context/RoleProvider";
 import type { RoleContextType } from "../types/auth.types";
 
+import { useCaughtViolatorStore } from "../stores/caughtViolatorStore";
+import { useViolationsStore } from "../stores/violationsStore";
+
 const useCaughtViolator = (violatorId: string) => {
-  const [caughtViolator, setCaughtViolator] = useState<CaughtViolator>();
-  const [violations, setViolations] = useState<Violation[]>([]);
+  const caughtViolator = useCaughtViolatorStore(state => state.caughtViolator);
+  const setCaughtViolator = useCaughtViolatorStore(state => state.setCaughtViolator);
+
+  const violations = useViolationsStore(state => state.violations);
+  const setViolations = useViolationsStore(state => state.setViolations);
   const [error, setError] = useState<unknown | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -18,10 +23,13 @@ const useCaughtViolator = (violatorId: string) => {
       try {
         const violator = await db.CaughtViolators.where("id")
           .equals(violatorId)
-          .first(); 
+          .first();
         const violations = await db.Violations.where("violator_id")
           .equals(violatorId)
           .toArray();
+
+        if (!violator) return;
+
         setCaughtViolator(violator);
 
         if (role === "Police") {
